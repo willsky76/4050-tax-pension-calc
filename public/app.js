@@ -14,7 +14,8 @@
     yetBracket: "under55",
     yetHometown: 20,
     yetChildren: 1,
-    lastSummary: {}
+    lastSummary: {},
+    lastReport: {}
   };
 
   function fmtWon(n) {
@@ -136,6 +137,33 @@
       `• 지역가입자 전환 시 예상: 월 ${fmtWon(res.totalMonthlyWon)} (연 ${fmtWon(res.annualTotalWon)})\n` +
       `• 건보 반영 연소득: ${fmtMan(res.totalCountedIncome)} (사적연금 ${fmtMan(res.privatePensionExcluded)} 제외)\n` +
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#nhis`;
+
+    state.lastReport.nhis = {
+      fileSlug: "2026_은퇴자_건보료_진단",
+      title: "2026 은퇴자 건강보험료 · 피부양자 진단",
+      subtitle: "2026년 건강보험료율 7.19% · 부과점수당 211.5원 · 재산공제 1억 기준",
+      tone: res.isDependentEligible ? "pass" : "danger",
+      statusLabel: "피부양자 자격 판정",
+      headline: res.isDependentEligible ? "피부양자 유지 가능 (건보료 0원)" : "피부양자 탈락 → 지역가입자 전환 예상",
+      statusSub: res.isDependentEligible ? "소득·재산 요건을 모두 충족하여 직장가입자 피부양자 등재가 가능합니다." : res.reasons.join(" / "),
+      kpi1: { name: "지역가입자 전환 시 월 합계", val: fmtWon(res.totalMonthlyWon), note: `연간 약 ${fmtWon(res.annualTotalWon)} (장기요양 포함)` },
+      kpi2: { name: "건보 반영 연소득 (피부양자)", val: fmtMan(res.totalCountedIncome), note: "상한 2,000만 (재산 5.4억↑은 1,000만)", color: res.totalCountedIncome > 2000 ? "#B91C1C" : "#0B132B" },
+      inputs: [
+        { k: "공적연금 (연)", v: fmtMan($("nhis-pub").value) },
+        { k: "사적연금 (연)", v: fmtMan($("nhis-priv").value) },
+        { k: "이자·배당 (연)", v: fmtMan($("nhis-fin").value) },
+        { k: "사업소득 (연)", v: fmtMan($("nhis-biz").value) },
+        { k: "근로·기타 (연)", v: fmtMan($("nhis-other").value) },
+        { k: "재산세 과표", v: `${(Number($("nhis-prop").value) / 10000).toFixed(2)}억 원` }
+      ],
+      breakdown: [
+        { k: "소득 건보료 (지역·7.19%, 공적연금 50% 반영)", v: fmtWon(res.monthlyIncomePremiumWon) },
+        { k: "재산 건보료 (1억 공제 · 211.5원/점)", v: fmtWon(res.monthlyPropPremiumWon) },
+        { k: "장기요양보험료 (건보료의 13.14%)", v: fmtWon(res.ltcWon) },
+        { k: "건보료 제외 사적연금 (연금저축·IRP)", v: `${fmtMan(res.privatePensionExcluded)} (0% 반영)`, color: "#047857" }
+      ],
+      tip: alertEl.textContent
+    };
   }
 
   // =========================================================================
@@ -196,6 +224,34 @@
       `• 내 월 소득인정액: ${fmtMan(res.totalRecognized, 1)} (${res.eligible ? "수급 가능" : "기준 초과"})\n` +
       `• 예상 월 수령액: ${res.eligible ? fmtMan(res.estMonthlyPayout, 2) : "0원"}\n` +
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#basic-pension`;
+
+    const regionLabel = { metro: "대도시 (1.35억)", city: "중소도시 (8,500만)", rural: "농어촌 (7,250만)" }[state.bpRegion] || "대도시";
+    state.lastReport.bp = {
+      fileSlug: "2026_65세_기초연금_진단",
+      title: "2026년 65세 기초연금 소득인정액 진단",
+      subtitle: `2026년 확정 선정기준액: ${res.isCouple ? "부부가구 월 395.2만 원" : "단독가구 월 247만 원"} · 시행령 제2조 반영`,
+      tone: res.eligible ? "pass" : "danger",
+      statusLabel: "2026년 기초연금 수급 판정",
+      headline: res.eligible ? `수급 가능! (예상 최대 월 ${fmtMan(res.estMonthlyPayout, 2)})` : `선정기준액 ${fmtMan(Math.abs(res.gap), 1)} 초과 (탈락 구간)`,
+      statusSub: `내 월 소득인정액 ${fmtMan(res.totalRecognized, 1)} vs 선정기준액 ${fmtMan(res.cutoff, 1)} (${res.ratioPct}%)`,
+      kpi1: { name: "예상 월 수령액 (최대 기준)", val: res.eligible ? `월 ${fmtMan(res.estMonthlyPayout, 2)}` : "0원 (탈락)", note: `25년 단순 누적 가치 약 ${(res.value25YrMan / 10000).toFixed(2)}억 원` },
+      kpi2: { name: "선정기준액 대비 여유/초과", val: `${res.gap >= 0 ? "+" : ""}${fmtMan(res.gap, 1)}`, note: res.eligible ? "수급권 범위 내 유지" : "소득인정액 감축 전략 필요", color: res.gap >= 0 ? "#047857" : "#B91C1C" },
+      inputs: [
+        { k: "가구 / 지역", v: `${res.isCouple ? "부부" : "단독"} · ${regionLabel.split(" ")[0]}` },
+        { k: "월 공적연금", v: fmtMan($("bp-pub").value) },
+        { k: "월 사적연금(IRP)", v: fmtMan($("bp-priv").value) },
+        { k: "일반재산(공시가)", v: `${(Number($("bp-gen").value) / 10000).toFixed(1)}억 원` },
+        { k: "금융재산 / 부채", v: `${fmtMan($("bp-fin").value)} / -${fmtMan($("bp-debt").value)}` },
+        { k: "4,000만↑ 고급차", v: $("bp-car").checked ? "보유 (즉각 탈락)" : "미보유" }
+      ],
+      breakdown: [
+        { k: "① 월 소득평가액 (근로공제 116만+30% · 공적/사적연금)", v: fmtMan(res.incomeEval, 1) },
+        { k: "② 재산의 월 소득환산액 (공제·부채 차감 후 연 4%÷12)", v: fmtMan(res.assetMonthlyEval, 1) },
+        { k: "③ 고급자동차 월 환산액 (4,000만 원 이상 100%)", v: fmtMan(res.carMonthlyEval, 0), color: res.carMonthlyEval > 0 ? "#B91C1C" : "#0B132B" },
+        { k: "최종 월 소득인정액 합계", v: `${fmtMan(res.totalRecognized, 1)} / 기준 ${fmtMan(res.cutoff, 1)}`, color: res.eligible ? "#047857" : "#B91C1C" }
+      ],
+      tip: alertEl.textContent
+    };
   }
 
   // =========================================================================
@@ -254,6 +310,33 @@
       `• 최종 양도세: ${fmtMan(res.taxAfter, 1)} (손익통산 절세액 ${fmtMan(res.harvestSaving, 1)})\n` +
       `• 배우자 증여(만 1년 보유) 절세: ${res.giftOver600m ? "6억 한도 초과" : fmtMan(res.spouseGiftSaving, 1)}\n` +
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#us-tax`;
+
+    state.lastReport.us = {
+      fileSlug: "2026_미국주식_양도세22_절세",
+      title: "미국주식 양도소득세 22% · 12월 절세 리포트",
+      subtitle: "2026.12.29(화) 최종 매도 마감 · 연 250만 공제 · 2025 신설 배우자 1년 이월과세",
+      tone: res.harvestSaving > 0 || res.taxAfter === 0 ? "pass" : "warn",
+      statusLabel: "12월 손익통산 즉시 절세 진단",
+      headline: res.harvestSaving > 0 ? `손익통산으로 ${fmtMan(res.harvestSaving, 1)} 즉시 절세!` : (res.taxAfter === 0 ? "기본공제(250만 원) 이내 — 양도세 0원!" : `예상 납부세액 ${fmtMan(res.taxAfter, 1)}`),
+      statusSub: `절세 전 ${fmtMan(res.taxBefore, 1)} → 12월 손익통산 후 ${fmtMan(res.taxAfter, 1)} (22% 분류과세 · 건보료 0% 미반영)`,
+      kpi1: { name: "손익통산 후 최종 납부세액", val: fmtMan(res.taxAfter, 1), note: `절세 전 ${fmtMan(res.taxBefore, 1)} 대비 -${fmtMan(res.harvestSaving, 1)}` },
+      kpi2: { name: "배우자 증여(1년 보유) 절세", val: res.giftOver600m ? "6억 한도 초과" : fmtMan(res.spouseGiftSaving, 1), note: "6억 비과세 + 만 1년 경과 후 매도 기준", color: "#047857" },
+      inputs: [
+        { k: "실현 수익 합계", v: fmtMan(res.gain) },
+        { k: "12월 손실 상계", v: `-${fmtMan(res.lossOffset)}` },
+        { k: "연간 순 양도차익", v: fmtMan(res.netGain) },
+        { k: "증여 종목 원가", v: fmtMan($("us-gcost").value) },
+        { k: "증여 종목 평가액", v: fmtMan($("us-gnow").value) },
+        { k: "2026 매도 마감일", v: "2026.12.29(화)" }
+      ],
+      breakdown: [
+        { k: "연간 순 양도차익 (손익통산 반영 후)", v: fmtMan(res.netGain, 1) },
+        { k: "기본공제(250만 원) 차감 후 과세표준", v: fmtMan(res.taxableAfter, 1) },
+        { k: "국세 20% 무이자 2개월 분납 (1,000만 초과)", v: res.installmentEligible ? `가능 (국세 ${fmtMan(res.natTaxAfter, 1)})` : "해당 없음" },
+        { k: "연말정산 부양가족 100만 원 함정 여부", v: res.dependentTrap ? "경고 (공제 전 100만 초과)" : "안전 (100만 이하)", color: res.dependentTrap ? "#B91C1C" : "#047857" }
+      ],
+      tip: alertEl.textContent
+    };
   }
 
   // =========================================================================
@@ -366,6 +449,39 @@
       `• 조기(${res.earlyAge}세) 월 ${fmtMan(res.netEarlyMonthly, 1)} / 연기(${res.delayAge}세) 월 ${fmtMan(res.netDelayMonthly, 1)}\n` +
       `• 실질 손익분기: 정상역전 ${res.beNormalOverEarlyReal || "95+"}세 · 연기역전 ${res.beDelayOverNormalReal || "95+"}세\n` +
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#nps-breakeven`;
+
+    state.lastReport.nps = {
+      fileSlug: "2026_국민연금_조기연기_손익분기",
+      title: "국민연금 조기 vs 연기수령 실질 손익분기점",
+      subtitle: `정상 ${res.normalAge}세(월 ${fmtMan(res.normalMonthly)}) 기준 · ${$("nps-nhis-on").checked ? "건보 피부양자 탈락(월 " + $("nps-nhis-cost").value + "만) 차감 반영" : "명목 수령액 기준"}`,
+      tone: nhisShifted ? "warn" : "pass",
+      statusLabel: "실질 손익분기점 핵심 진단",
+      headline: nhisShifted
+        ? `건보료 탈락 반영 시 연기 손익분기점: ${res.beDelayOverNormalReal ? res.beDelayOverNormalReal + "세" : "95세 이후!"}`
+        : `정상역전 ${res.beNormalOverEarlyReal || "95+"}세 / 연기역전 ${res.beDelayOverNormalReal || "95+"}세`,
+      statusSub: nhisShifted
+        ? `명목상 ${res.beDelayOverNormalNom}세지만 연기수령으로 연 2,000만 원 초과 시 피부양자 탈락 건보료가 차감되어 대폭 밀립니다.`
+        : "기대수명(85~90세)과 건강보험 피부양자 유지 여부를 함께 고려해 개시 시점을 선택하세요.",
+      kpi1: { name: "정상 vs 연기 실질 손익분기", val: res.beDelayOverNormalReal ? `${res.beDelayOverNormalReal}세` : "95세+", note: `명목 기준: ${res.beDelayOverNormalNom || "95+"}세` },
+      kpi2: { name: "조기 vs 정상 실질 손익분기", val: res.beNormalOverEarlyReal ? `${res.beNormalOverEarlyReal}세` : "95세+", note: `명목 기준: ${res.beNormalOverEarlyNom || "95+"}세`, color: "#1D4ED8" },
+      npsSeries: res.series,
+      npsMarkers: [
+        { age: res.beNormalOverEarlyReal, key: "normal", color: "#1D4ED8", label: "정상역전", above: true },
+        { age: res.beDelayOverNormalReal, key: "delay", color: "#047857", label: "연기역전", above: false }
+      ],
+      inputs: [
+        { k: "정상 개시 연령", v: `${res.normalAge}세` },
+        { k: "정상 월 수령액", v: fmtMan(res.normalMonthly) },
+        { k: "조기 / 연기 기간", v: `${$("nps-early").value}년 조기 / ${$("nps-delay").value}년 연기` },
+        { k: "건보 탈락 반영", v: $("nps-nhis-on").checked ? `반영 (월 -${$("nps-nhis-cost").value}만)` : "미반영" }
+      ],
+      breakdown: [
+        { k: `조기수령 월 실수령 (${res.earlyAge}세 개시)`, v: `${fmtMan(res.netEarlyMonthly, 1)}${res.earlyDropsNhis && $("nps-nhis-on").checked ? " (건보 차감)" : ""}` },
+        { k: `정상수령 월 실수령 (${res.normalAge}세 개시)`, v: `${fmtMan(res.netNormalMonthly, 1)}${res.normalDropsNhis && $("nps-nhis-on").checked ? " (건보 차감)" : ""}` },
+        { k: `연기수령 월 실수령 (${res.delayAge}세 개시)`, v: `${fmtMan(res.netDelayMonthly, 1)}${res.delayDropsNhis && $("nps-nhis-on").checked ? " (건보 차감)" : ""}`, color: "#047857" }
+      ],
+      tip: "국민연금 연 2,000만 원(월 166.7만 원)은 건강보험 피부양자 탈락 경계선입니다. 연기수령으로 이 선을 넘는다면 오히려 정상수령이나 조기수령+사적연금(건보 0%) 조합이 세후 총액에서 유리할 수 있습니다."
+    };
   }
 
   // =========================================================================
@@ -432,6 +548,37 @@
       `• 12/31 막차 3종(연금+ISA+고향사랑): ${fmtMan(res.lastCall3Refund, 1)}${res.hometownGift > 0 ? " (+답례 " + res.hometownGift + "만)" : ""}\n` +
       `• 전체 예상 세액공제: ${fmtMan(res.totalTaxCredit, 1)} / 2026 카드 기본한도: ${fmtMan(res.cardBasicLimit)}\n` +
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#year-end-tax`;
+
+    const brLabel = { under55: "5,500만 이하", "55to70": "5,500~7,000만", "70to80": "7,000~8,000만", over80: "8,000만 초과" }[state.yetBracket];
+    state.lastReport.yet = {
+      fileSlug: "2026_연말정산_막차환급",
+      title: "2026년 귀속 연말정산 12/31 막차 환급 리포트",
+      subtitle: "2026.1.1 최초 시행 6대 개정(고향사랑 44%·자녀 카드한도·초등 예체능) + 지방소득세 포함",
+      tone: res.cappedByDetermined ? "warn" : "pass",
+      statusLabel: "2026년 귀속 세액공제 실질 환급액",
+      headline: res.cappedByDetermined
+        ? `환급 한도 ${fmtMan(res.effectiveCashRefund, 1)} (결정세액 0원 도달)`
+        : `총 세액공제 ${fmtMan(res.totalTaxCredit, 1)}${res.hometownGift > 0 ? " (+답례 " + res.hometownGift + "만)" : ""}`,
+      statusSub: `12/31 막차 3종(연금+ISA+고향사랑) 소계 ${fmtMan(res.lastCall3Refund, 1)} · 2026 자녀 반영 카드 기본한도 ${fmtMan(res.cardBasicLimit)}`,
+      kpi1: { name: "12/31 막차 3종 환급액", val: fmtMan(res.lastCall3Refund, 1), note: res.hometownGift > 0 ? `답례품 +${res.hometownGift}만 포함 총 ${fmtMan(res.lastCall3Refund + res.hometownGift, 1)}` : "연금·ISA·고향사랑 합산" },
+      kpi2: { name: "2026 신용카드 기본한도", val: fmtMan(res.cardBasicLimit), note: res.cardLimitBonus > 0 ? `자녀 수 반영 +${res.cardLimitBonus}만 원 자동 상향` : "기본한도 적용", color: "#047857" },
+      inputs: [
+        { k: "총급여 구간", v: brLabel },
+        { k: "연금저축+IRP", v: fmtMan($("yet-pension").value) },
+        { k: "ISA 만기전환", v: fmtMan($("yet-isa").value) },
+        { k: "고향사랑기부", v: `${state.yetHometown}만 원` },
+        { k: "기본공제 자녀", v: `${state.yetChildren}명` },
+        { k: "초등 예체능/월세", v: `${fmtMan($("yet-arts").value)} / ${fmtMan($("yet-rent").value)}` }
+      ],
+      breakdown: [
+        { k: `① 연금저축+IRP 세액공제 (${res.pensionRatePct}%)`, v: fmtMan(res.pensionRefund, 1) },
+        { k: "② 중개형 ISA 3년 만기전환 추가공제", v: fmtMan(res.isaRefund, 1) },
+        { k: "③ 고향사랑기부제 환급 + 답례품 (2026 44%)", v: res.hometown > 0 ? `${fmtMan(res.hometownRefund, 1)} (+답례 ${res.hometownGift}만)` : "0원" },
+        { k: "④ 자녀 세액공제 + 초등 1~2 예체능(2026 신설)", v: fmtMan(res.childRefund + res.elemArtsRefund, 1), color: "#047857" },
+        { k: "⑤ 무주택 월세 + 결혼 세액공제(12/31 일몰)", v: fmtMan(res.rentRefund + res.marriageRefund, 1) }
+      ],
+      tip: alertEl.textContent
+    };
   }
 
   // Bind all controls
@@ -475,16 +622,37 @@
   bindPair("yet-det", "yet-det-r", updateYet);
   $("yet-married").addEventListener("change", updateYet);
 
-  // Copy buttons
+  // Copy / PNG / Share / PDF buttons
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.copy;
       const txt = state.lastSummary[key] || "";
       if (navigator.clipboard && txt) {
-        navigator.clipboard.writeText(txt).then(() => showToast("계산 결과가 복사되었습니다! 카페·카톡에 붙여넣어 공유하세요."));
+        navigator.clipboard.writeText(txt).then(() => showToast("요약 텍스트가 복사되었습니다! 카페·카톡에 붙여넣어 공유하세요."));
       } else {
         showToast("복사할 결과를 준비했습니다.");
       }
+    });
+  });
+
+  const R = window.FafaReportExporter;
+  document.querySelectorAll("[data-save-png]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rep = state.lastReport[btn.dataset.savePng];
+      if (rep && R) R.downloadPng(rep, showToast);
+    });
+  });
+  document.querySelectorAll("[data-share-img]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.shareImg;
+      const rep = state.lastReport[key];
+      if (rep && R) R.sharePngCard(rep, state.lastSummary[key], showToast);
+    });
+  });
+  document.querySelectorAll("[data-save-pdf]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rep = state.lastReport[btn.dataset.savePdf];
+      if (rep && R) R.exportPdfReport(rep, showToast);
     });
   });
 
