@@ -1,0 +1,53 @@
+{
+  "name": "2026 4050 세금·연금 원클릭 계산기",
+  "short_name": "4050 세금계산기",
+  "description": "2026년 확정 법령 기준 연말정산·건보료·기초연금·미국주식 양도세·국민연금 손익분기점 5종 무료 계산기 (오프라인 지원 · PNG/PDF 저장)",
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B132B",
+  "theme_color": "#0B132B",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "2026 연말정산 막차 계산기",
+      "short_name": "연말정산",
+      "url": "/#year-end-tax",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "은퇴자 건보료·피부양자 판독기",
+      "short_name": "건보료",
+      "url": "/#nhis",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "국민연금 조기 vs 연기 손익분기",
+      "short_name": "국민연금",
+      "url": "/#nps-breakeven",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

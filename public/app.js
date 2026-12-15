@@ -664,4 +664,73 @@
   updateUs();
   updateNps();
   updateYet();
+
+  // =========================================================================
+  // PWA: Service Worker Registration + 1-Tap Install Prompt + iOS Guide Modal
+  // =========================================================================
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installBtn = $("pwa-install-btn");
+  const pwaModal = $("pwa-modal");
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone && installBtn) {
+    installBtn.classList.add("hidden");
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) {
+      installBtn.classList.remove("hidden");
+      installBtn.textContent = "📱 앱 바로 설치";
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installBtn) installBtn.classList.add("hidden");
+    showToast("앱 설치 완료! 홈 화면에서 바로 실행할 수 있습니다.");
+  });
+
+  function openPwaModal() {
+    if (pwaModal) {
+      pwaModal.classList.add("open");
+      pwaModal.setAttribute("aria-hidden", "false");
+    }
+  }
+  function closePwaModal() {
+    if (pwaModal) {
+      pwaModal.classList.remove("open");
+      pwaModal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showToast("홈 화면에 앱을 설치하는 중입니다!");
+        }
+      } else {
+        openPwaModal();
+      }
+    });
+  }
+
+  if ($("pwa-modal-close")) $("pwa-modal-close").addEventListener("click", closePwaModal);
+  if ($("pwa-modal-ok")) $("pwa-modal-ok").addEventListener("click", closePwaModal);
+  if (pwaModal) {
+    pwaModal.addEventListener("click", (e) => {
+      if (e.target === pwaModal) closePwaModal();
+    });
+  }
 })();

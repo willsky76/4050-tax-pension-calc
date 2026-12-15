@@ -69,6 +69,30 @@ a:hover { text-decoration: underline; }
   padding: 5px 14px;
   border-radius: 999px;
 }
+.hero-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--emerald-light);
+  color: var(--navy-dark);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.14s, background 0.14s;
+}
+.pwa-install-btn:hover { background: #34D399; transform: translateY(-1px); }
+.pwa-install-btn.hidden { display: none; }
+
 .blog-back-btn {
   display: inline-flex;
   align-items: center;
@@ -635,3 +659,53 @@ input[type="range"] {
   z-index: 999;
 }
 .toast.show { opacity: 1; }
+
+/* PWA Install Guide Modal */
+.pwa-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 19, 43, 0.68);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+.pwa-modal.open { display: flex; }
+.pwa-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+}
+.pwa-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.pwa-modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy-dark); }
+.pwa-close-btn {
+  border: none;
+  background: #F1F5F9;
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pwa-modal-sub { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+.pwa-guide-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pwa-guide-step { font-size: 13px; color: var(--text); line-height: 1.5; }

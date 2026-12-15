@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="naver-site-verification" content="782db28190f896eb1da989c39d43205ca74da788" />
+  <meta name="theme-color" content="#0B132B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="4050 세금계산기">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B132B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' font-weight='800' fill='%2310B981'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
   <title>2026 4050 세금·연금 원클릭 계산기 5종 | 연말정산·건보료·기초연금·미국주식 양도세·국민연금 손익분기점</title>
   <meta name="description" content="2026년 확정 법령 기준 4050·직장인·은퇴자 필수 무료 웹 계산기 5종 — 2026년 귀속 연말정산 막차 환급 계산기, 은퇴자 건강보험료(7.19%) 피부양자 탈락 판독기, 65세 기초연금 자가진단, 미국주식 양도세 22%·손익통산, 국민연금 조기 vs 연기수령 실질 손익분기점 시뮬레이터.">
@@ -14,14 +21,17 @@
   <link rel="canonical" href="https://calc.1ha2parks.co.kr/">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261215c">
+  <link rel="stylesheet" href="./styles.css?v=20261215d">
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
       <div class="hero-top">
         <span class="brand-pill">Seoha's FaFa Lab · 2026년 확정 법령 반영</span>
-        <a class="blog-back-btn" href="https://blog.1ha2parks.co.kr/" target="_blank" rel="noopener">블로그 심층 가이드 보기 →</a>
+        <div class="hero-actions">
+          <button id="pwa-install-btn" class="pwa-install-btn" type="button">📱 앱으로 설치</button>
+          <a class="blog-back-btn" href="https://blog.1ha2parks.co.kr/" target="_blank" rel="noopener">블로그 심층 가이드 보기 →</a>
+        </div>
       </div>
       <h1>4050 세금·연금 원클릭 계산기 5종</h1>
       <p>2026년 확정 법령 기준 <strong>연말정산 막차 6대 개정</strong> · 건강보험료율 <strong>7.19%</strong> · 기초연금 <strong>247만/395.2만</strong> · 미국주식 양도세 <strong>22%</strong> · 국민연금 실질 손익분기점을 10초 만에 시뮬레이션합니다. *(입력 숫자는 서버에 저장되지 않고 브라우저에서만 계산됩니다.)*</p>
@@ -679,8 +689,25 @@
 
   <div id="toast" class="toast">결과가 클립보드에 복사되었습니다!</div>
 
-  <script src="./calc-engine.js?v=20261215c"></script>
-  <script src="./export-report.js?v=20261215c"></script>
-  <script src="./app.js?v=20261215c"></script>
+  <!-- PWA Install Guide Modal (iOS Safari / Manual Fallback) -->
+  <div id="pwa-modal" class="pwa-modal" aria-hidden="true">
+    <div class="pwa-modal-card" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title">
+      <div class="pwa-modal-head">
+        <h3 id="pwa-modal-title">📱 내 폰 홈 화면에 앱으로 설치하기</h3>
+        <button id="pwa-modal-close" class="pwa-close-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="pwa-modal-sub">스토어 설치·회원가입 없이 홈 화면 아이콘으로 바로 실행되며, <strong>비행기 모드(오프라인)</strong>에서도 5종 계산기와 PNG 저장이 작동합니다.</p>
+      <div class="pwa-guide-box">
+        <div class="pwa-guide-step"><strong>아이폰 (Safari):</strong> 화면 하단 <strong>공유 버튼(□↑)</strong> 터치 → 아래로 내려 <strong>‘홈 화면에 추가’</strong> → 우측 상단 <strong>‘추가’</strong></div>
+        <div class="pwa-guide-step"><strong>안드로이드 (Chrome / 삼성인터넷):</strong> 우측 상단 <strong>메뉴(⋮ 또는 ≡)</strong> 터치 → <strong>‘앱 설치’</strong> 또는 <strong>‘홈 화면에 추가’</strong></div>
+        <div class="pwa-guide-step"><strong>PC (Chrome / Edge):</strong> 주소창 오른쪽 끝 <strong>설치 아이콘(⊕)</strong> 클릭 → <strong>‘설치’</strong></div>
+      </div>
+      <button id="pwa-modal-ok" class="btn-primary" style="width:100%;margin-top:12px;" type="button">확인했습니다</button>
+    </div>
+  </div>
+
+  <script src="./calc-engine.js?v=20261215d"></script>
+  <script src="./export-report.js?v=20261215d"></script>
+  <script src="./app.js?v=20261215d"></script>
 </body>
 </html>
