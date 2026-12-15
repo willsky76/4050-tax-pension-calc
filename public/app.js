@@ -11,6 +11,9 @@
     bpHousehold: "single",
     bpRegion: "metro",
     npsAge: 65,
+    yetBracket: "under55",
+    yetHometown: 20,
+    yetChildren: 1,
     lastSummary: {}
   };
 
@@ -60,7 +63,7 @@
   }
 
   // Tab switching + URL Hash support
-  const validTabs = ["nhis", "basic-pension", "us-tax", "nps-breakeven"];
+  const validTabs = ["nhis", "basic-pension", "us-tax", "nps-breakeven", "year-end-tax"];
   function activateTab(tab, pushHash = true) {
     if (!validTabs.includes(tab)) tab = "nhis";
     state.tab = tab;
@@ -365,6 +368,72 @@
       `👉 무료 계산기: https://calc.1ha2parks.co.kr/#nps-breakeven`;
   }
 
+  // =========================================================================
+  // CALC 5: 2026 YEAR-END TAX
+  // =========================================================================
+  function updateYet() {
+    const res = E.calcYearEndTax2026({
+      salaryBracket: state.yetBracket,
+      pensionDeposit: $("yet-pension").value,
+      isaTransfer: $("yet-isa").value,
+      hometownDonation: state.yetHometown,
+      childrenCount: state.yetChildren,
+      elemArtsFee: $("yet-arts").value,
+      rentAnnual: $("yet-rent").value,
+      married2026: $("yet-married").checked,
+      estDeterminedTax: $("yet-det").value
+    });
+
+    const banner = $("yet-banner");
+    banner.className = "status-banner " + (res.cappedByDetermined ? "warn" : "pass");
+    if (res.cappedByDetermined) {
+      $("yet-headline").textContent = `실제 환급 한도 ${fmtMan(res.effectiveCashRefund, 1)} (결정세액 0원 도달!)`;
+      $("yet-sub").textContent = `계산된 세액공제(${fmtMan(res.totalTaxCredit, 1)}) 중 결정세액 초과분 ${fmtMan(res.unusedCredit, 1)}은 당해 환급 불가 → 연금 미공제 원금 확인서 등록으로 추후 비과세/이월 구제하세요!`;
+    } else {
+      $("yet-headline").textContent = `총 세액공제 ${fmtMan(res.totalTaxCredit, 1)}${res.hometownGift > 0 ? " (+답례품 " + res.hometownGift + "만)" : ""}`;
+      $("yet-sub").textContent = `2026.12.31(목) 마감 전 실행 시 지방소득세 포함 실질 세금 절감 효과입니다.`;
+    }
+
+    $("yet-last3").textContent = fmtMan(res.lastCall3Refund, 1);
+    $("yet-gift-note").textContent = res.hometownGift > 0
+      ? `답례품 +${res.hometownGift}만 포함 총 ${fmtMan(res.lastCall3Refund + res.hometownGift, 1)} 혜택`
+      : "연금·ISA·고향사랑 3종 막차 합산";
+
+    $("yet-card-lim").textContent = fmtMan(res.cardBasicLimit, 0);
+    $("yet-card-bonus").textContent = res.cardLimitBonus > 0
+      ? `2026 자녀 수 반영 +${res.cardLimitBonus}만 원 자동 상향!`
+      : "기본한도 적용 (자녀 1명 +50/25만 · 2명↑ +100/50만)";
+
+    $("yet-prate").textContent = `${res.pensionRatePct}%`;
+    $("yet-b-pen").textContent = fmtMan(res.pensionRefund, 1);
+    $("yet-b-isa").textContent = fmtMan(res.isaRefund, 1);
+    $("yet-b-ht").textContent = res.hometown > 0
+      ? `${fmtMan(res.hometownRefund, 1)} (+답례품 ${res.hometownGift}만)`
+      : "0원";
+    $("yet-b-child").textContent = fmtMan(res.childRefund + res.elemArtsRefund, 1);
+    $("yet-b-rent").textContent = !res.rentEligible && Number($("yet-rent").value) > 0
+      ? `월세 제외(총급여 8천만↑) / 결혼 ${fmtMan(res.marriageRefund, 1)}`
+      : fmtMan(res.rentRefund + res.marriageRefund, 1);
+
+    const alertEl = $("yet-alert");
+    if (res.cappedByDetermined) {
+      alertEl.className = "tip-box warn";
+      alertEl.textContent = "결정세액 주의: 12월 말 막차 입금 전 국세청 홈택스 ‘연말정산 미리보기’에서 예상 결정세액을 꼭 확인하세요. 초과 납입한 연금 원금은 5월 이후 ‘연금보험료 등 공제확인서’를 증권사에 제출해 비과세·이월 처리할 수 있습니다.";
+    } else if (Number($("yet-arts").value) > 0) {
+      alertEl.className = "tip-box";
+      alertEl.textContent = "2026년 첫 시행 팁: 초등 1~2학년 예체능 학원비(태권도·피아노·미술 등)는 홈택스 간소화 자동 조회에서 누락될 확률이 높으니 1월에 학원 납입증명서를 꼭 직접 발급받으세요! (대학생 자녀 등록금은 2026년부터 소득요건 전면 폐지!)";
+    } else {
+      alertEl.className = "tip-box";
+      alertEl.textContent = "마감 타임라인: 연금·ISA 전환은 12월 30~31일 16시 전, 고향사랑기부제는 12월 31일 23:30 전 결제 완료! 2027년 1월 20일(수) 이후 확정 PDF를 다운받으면 누락을 막을 수 있습니다.";
+    }
+
+    state.lastSummary.yet =
+      `[2026년 귀속 연말정산 12/31 막차 환급 시뮬레이션]\n` +
+      `• 12/31 막차 3종(연금+ISA+고향사랑): ${fmtMan(res.lastCall3Refund, 1)}${res.hometownGift > 0 ? " (+답례 " + res.hometownGift + "만)" : ""}\n` +
+      `• 전체 예상 세액공제: ${fmtMan(res.totalTaxCredit, 1)} / 2026 카드 기본한도: ${fmtMan(res.cardBasicLimit)}\n` +
+      `👉 무료 계산기: https://calc.1ha2parks.co.kr/#year-end-tax`;
+  }
+
   // Bind all controls
   bindPair("nhis-pub", "nhis-pub-r", updateNhis);
   bindPair("nhis-priv", "nhis-priv-r", updateNhis);
@@ -396,6 +465,16 @@
   bindPair("nps-nhis-cost", "nps-nhis-cost-r", updateNps);
   $("nps-nhis-on").addEventListener("change", updateNps);
 
+  bindSeg("yet-bracket-group", (v) => { state.yetBracket = v; updateYet(); });
+  bindSeg("yet-hometown-group", (v) => { state.yetHometown = Number(v); updateYet(); });
+  bindSeg("yet-child-group", (v) => { state.yetChildren = Number(v); updateYet(); });
+  bindPair("yet-pension", "yet-pension-r", updateYet);
+  bindPair("yet-isa", "yet-isa-r", updateYet);
+  bindPair("yet-arts", "yet-arts-r", updateYet);
+  bindPair("yet-rent", "yet-rent-r", updateYet);
+  bindPair("yet-det", "yet-det-r", updateYet);
+  $("yet-married").addEventListener("change", updateYet);
+
   // Copy buttons
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -416,4 +495,5 @@
   updateBp();
   updateUs();
   updateNps();
+  updateYet();
 })();

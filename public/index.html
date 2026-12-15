@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026 4050 세금·연금 원클릭 계산기 | 건보료·기초연금·미국주식 양도세·국민연금 손익분기점</title>
-  <meta name="description" content="2026년 확정 법령 기준 4050·은퇴자 필수 무료 웹 계산기 4종 — 은퇴자 건강보험료(7.19%) 피부양자 탈락 판독기, 65세 기초연금 소득인정액 자가진단, 미국주식 양도세 22%·손익통산 계산기, 국민연금 조기 vs 연기수령 실질 손익분기점 시뮬레이터.">
-  <meta property="og:title" content="2026 4050 세금·연금 원클릭 계산기 4종 (Seoha's FaFa Lab)">
-  <meta property="og:description" content="건보료 7.19% 피부양자 탈락 · 기초연금 247만/395.2만 · 미주 양도세 22% · 국민연금 조기/연기 실질 손익분기점을 10초 만에 계산해 보세요.">
+  <title>2026 4050 세금·연금 원클릭 계산기 5종 | 연말정산·건보료·기초연금·미국주식 양도세·국민연금 손익분기점</title>
+  <meta name="description" content="2026년 확정 법령 기준 4050·직장인·은퇴자 필수 무료 웹 계산기 5종 — 2026년 귀속 연말정산 막차 환급 계산기, 은퇴자 건강보험료(7.19%) 피부양자 탈락 판독기, 65세 기초연금 자가진단, 미국주식 양도세 22%·손익통산, 국민연금 조기 vs 연기수령 실질 손익분기점 시뮬레이터.">
+  <meta property="og:title" content="2026 4050 세금·연금 원클릭 계산기 5종 (Seoha's FaFa Lab)">
+  <meta property="og:description" content="2026 연말정산 막차 212만 환급 · 건보료 7.19% 피부양자 탈락 · 기초연금 247만/395.2만 · 미주 양도세 22% · 국민연금 83세 vs 92세 손익분기점을 10초 만에 계산해 보세요.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://calc.1ha2parks.co.kr/">
   <link rel="canonical" href="https://calc.1ha2parks.co.kr/">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261215">
+  <link rel="stylesheet" href="./styles.css?v=20261215b">
 </head>
 <body>
   <header class="hero">
@@ -21,13 +21,13 @@
         <span class="brand-pill">Seoha's FaFa Lab · 2026년 확정 법령 반영</span>
         <a class="blog-back-btn" href="https://blog.1ha2parks.co.kr/" target="_blank" rel="noopener">블로그 심층 가이드 보기 →</a>
       </div>
-      <h1>4050 세금·연금 원클릭 계산기 4종</h1>
-      <p>2026년 건강보험료율 <strong>7.19%</strong> · 기초연금 선정기준액 <strong>247만/395.2만</strong> · 미국주식 양도세 <strong>22%</strong> · 국민연금 모수개혁 기준으로 은퇴 현금흐름과 세금 함정을 10초 만에 시뮬레이션합니다. *(입력하신 숫자는 서버에 저장되지 않고 브라우저 내에서만 계산됩니다.)*</p>
+      <h1>4050 세금·연금 원클릭 계산기 5종</h1>
+      <p>2026년 확정 법령 기준 <strong>연말정산 막차 6대 개정</strong> · 건강보험료율 <strong>7.19%</strong> · 기초연금 <strong>247만/395.2만</strong> · 미국주식 양도세 <strong>22%</strong> · 국민연금 실질 손익분기점을 10초 만에 시뮬레이션합니다. *(입력 숫자는 서버에 저장되지 않고 브라우저에서만 계산됩니다.)*</p>
     </div>
   </header>
 
   <main class="container">
-    <!-- 4-Tab Bar -->
+    <!-- 5-Tab Bar -->
     <nav class="tab-bar" aria-label="계산기 선택">
       <button class="tab-btn active" data-tab="nhis" type="button">
         <span class="tab-num">CALC 01</span>
@@ -48,6 +48,11 @@
         <span class="tab-num">CALC 04</span>
         <span class="tab-title">국민연금 조기 vs 연기</span>
         <span class="tab-sub">건보 반영 실질 손익분기 곡선</span>
+      </button>
+      <button class="tab-btn" data-tab="year-end-tax" type="button">
+        <span class="tab-num">CALC 05 · NEW</span>
+        <span class="tab-title">2026 연말정산 막차</span>
+        <span class="tab-sub">연금900·고향사랑44%·6대개정</span>
       </button>
     </nav>
 
@@ -491,6 +496,130 @@
       </div>
     </section>
 
+    <!-- ===================================================================
+         PANEL 5: 2026년 귀속 연말정산 12/31 막차 환급 & 6대 개정 시뮬레이터
+         =================================================================== -->
+    <section id="panel-year-end-tax" class="calc-panel">
+      <div class="calc-grid">
+        <div class="card">
+          <h2 class="card-title">5. 2026년 귀속 연말정산 12/31 막차 환급 입력</h2>
+          <p class="card-desc"><strong>2026.12.31(목) 마감</strong> 전 연금·ISA·고향사랑(44% 신설) 막차 납입액과 2026년 6대 개정 혜택을 지방소득세(10%) 포함 실질 환급액으로 산출합니다.</p>
+
+          <div class="field">
+            <div class="field-head"><label>2026년 연간 총급여 구간</label><span class="field-hint">공제율·월세·카드한도 결정</span></div>
+            <div class="seg-group" id="yet-bracket-group">
+              <button class="seg-btn active" data-val="under55" type="button">5,500만 이하</button>
+              <button class="seg-btn" data-val="55to70" type="button">5,500~7,000만</button>
+              <button class="seg-btn" data-val="70to80" type="button">7,000~8,000만</button>
+              <button class="seg-btn" data-val="over80" type="button">8,000만 초과</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="yet-pension">연금저축(600) + IRP 합산 납입액</label><span class="field-hint">연 900만 한도 (16.5% / 13.2%)</span></div>
+            <div class="input-row">
+              <input id="yet-pension-r" type="range" min="0" max="900" step="50" value="900">
+              <div class="num-input-wrap"><input id="yet-pension" type="number" min="0" max="900" step="10" value="900"><span class="unit-tag">만 원</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="yet-isa">중개형 ISA 3년 만기 → 연금 전환액</label><span class="field-hint">전환액 10% (최대 300만 추가)</span></div>
+            <div class="input-row">
+              <input id="yet-isa-r" type="range" min="0" max="3000" step="100" value="3000">
+              <div class="num-input-wrap"><input id="yet-isa" type="number" min="0" max="10000" step="100" value="3000"><span class="unit-tag">만 원</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label>고향사랑기부제 (2026년 10~20만 구간 44% 신설!)</label></div>
+            <div class="seg-group" id="yet-hometown-group">
+              <button class="seg-btn" data-val="0" type="button">미기부 (0원)</button>
+              <button class="seg-btn" data-val="10" type="button">10만 (130% 효율최강)</button>
+              <button class="seg-btn active" data-val="20" type="button">20만 (44%·답례6만)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label>기본공제 대상 자녀 수 (2026 카드 기본한도 자동 상향!)</label></div>
+            <div class="seg-group" id="yet-child-group">
+              <button class="seg-btn" data-val="0" type="button">0명</button>
+              <button class="seg-btn active" data-val="1" type="button">1명 (+50/25만)</button>
+              <button class="seg-btn" data-val="2" type="button">2명 (+100/50만)</button>
+              <button class="seg-btn" data-val="3" type="button">3명 이상</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="yet-arts">2026 신설: 초등 2학년↓(9세 미만) 예체능 학원비</label><span class="field-hint">연 300만 한도 × 16.5%</span></div>
+            <div class="input-row">
+              <input id="yet-arts-r" type="range" min="0" max="300" step="20" value="120">
+              <div class="num-input-wrap"><input id="yet-arts" type="number" min="0" max="300" step="10" value="120"><span class="unit-tag">만 원</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="yet-rent">연간 무주택 월세 (주말부부 합산·3자녀 100㎡ 완화)</label><span class="field-hint">8천만↓ 한도 1,000만</span></div>
+            <div class="input-row">
+              <input id="yet-rent-r" type="range" min="0" max="1000" step="50" value="0">
+              <div class="num-input-wrap"><input id="yet-rent" type="number" min="0" max="1000" step="10" value="0"><span class="unit-tag">만 원</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check-row">
+              <input id="yet-married" type="checkbox">
+              <span>2024~2026년 혼인신고 생애 1회 결혼세액공제 (2026.12.31 현행 일몰 · 1인 55만)</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="yet-det">예상 결정세액 한도 점검 (0 입력 시 한도 미적용)</label><span class="field-hint">홈택스 미리보기 값</span></div>
+            <div class="input-row">
+              <input id="yet-det-r" type="range" min="0" max="500" step="10" value="0">
+              <div class="num-input-wrap"><input id="yet-det" type="number" min="0" max="3000" step="10" value="0"><span class="unit-tag">만 원</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="yet-banner" class="status-banner pass">
+            <div class="status-label">2026년 귀속 세액공제 예상 실질 환급액 (지방소득세 포함)</div>
+            <h3 id="yet-headline" class="status-headline">총 265.7만 원 세액공제!</h3>
+            <p id="yet-sub" class="status-sub"></p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box highlight">
+              <div class="kpi-name">12/31 막차 3종(연금+ISA+고향사랑)</div>
+              <div id="yet-last3" class="kpi-val">212.4만 원</div>
+              <div id="yet-gift-note" class="kpi-note">고향사랑 답례품 +6만 포함 시 218.4만</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-name">2026 신규 신용카드 기본한도</div>
+              <div id="yet-card-lim" class="kpi-val" style="color:#047857;">350만 원</div>
+              <div id="yet-card-bonus" class="kpi-note">자녀 수 반영 +50만 원 자동 상향!</div>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <div class="b-row"><span>① 연금저축+IRP 세액공제 (<span id="yet-prate">16.5%</span>)</span><strong id="yet-b-pen">148.5만 원</strong></div>
+            <div class="b-row"><span>② ISA 3년 만기전환 추가공제</span><strong id="yet-b-isa">49.5만 원</strong></div>
+            <div class="b-row"><span>③ 고향사랑기부제 환급 + 답례품</span><strong id="yet-b-ht">14.4만 (+답례 6만)</strong></div>
+            <div class="b-row"><span>④ 자녀 세액공제 + 초등 예체능 학원비(2026 신설)</span><strong id="yet-b-child">47.3만 원</strong></div>
+            <div class="b-row"><span>⑤ 월세 세액공제 + 결혼 세액공제(12/31 일몰)</span><strong id="yet-b-rent">0만 원</strong></div>
+          </div>
+
+          <div id="yet-alert" class="tip-box"></div>
+
+          <div class="action-row">
+            <button class="btn-outline" data-copy="yet" type="button">결과 복사해서 공유</button>
+            <a class="btn-primary" href="https://blog.1ha2parks.co.kr/2026/12/2026-12-31-5-900isa-44-2026-6-100-2027-1.html" target="_blank" rel="noopener">15편 2026 연말정산 완벽 가이드 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Blog Deep-Dive Hub Strip -->
     <section class="hub-strip">
       <h2>계산 결과에서 더 아끼는 법 — 『4050 절세·은퇴 실전 가이드』 인기 4선</h2>
@@ -523,7 +652,7 @@
 
   <div id="toast" class="toast">결과가 클립보드에 복사되었습니다!</div>
 
-  <script src="./calc-engine.js?v=20261215"></script>
-  <script src="./app.js?v=20261215"></script>
+  <script src="./calc-engine.js?v=20261215b"></script>
+  <script src="./app.js?v=20261215b"></script>
 </body>
 </html>

@@ -38,7 +38,13 @@
 
     // 국민연금 조기/연기 증감률
     NPS_EARLY_RATE: 0.06,          // 연 6% 감액 (최대 5년 -30%)
-    NPS_DELAY_RATE: 0.072          // 연 7.2% 증액 (최대 5년 +36%)
+    NPS_DELAY_RATE: 0.072,         // 연 7.2% 증액 (최대 5년 +36%)
+
+    // 2026년 귀속 연말정산 확정 기준 (법률 제21221호 등 2026.1.1 시행)
+    YET_PENSION_MAX: 900,          // 연금저축(600)+IRP 합산 연 900만 원
+    YET_ISA_TRANSFER_MAX: 300,     // ISA 만기전환 10%, 최대 300만 원 추가
+    YET_ELEM_ARTS_MAX: 300,        // 초등 저학년(9세↓·초2↓) 예체능 학원비 연 300만 원 (2026 신설)
+    YET_RENT_MAX: 1000             // 무주택 월세 연 1,000만 원 (주말부부 각자·3자녀 100㎡ 완화)
   };
 
   /**
@@ -336,12 +342,112 @@
     };
   }
 
+  /**
+   * 5. 2026년 귀속 연말정산 12/31 막차 환급 & 6대 개정 시뮬레이터
+   * 금액 단위: 만 원 (지방소득세 10% 포함 실질 환급 기준)
+   */
+  function calcYearEndTax2026(input) {
+    const bracket = input.salaryBracket || "under55"; // under55 | 55to70 | 70to80 | over80
+    const pensionDeposit = Math.min(CONST_2026.YET_PENSION_MAX, Math.max(0, Number(input.pensionDeposit) || 0));
+    const isaTransfer = Math.max(0, Number(input.isaTransfer) || 0);
+    const hometown = Number(input.hometownDonation) || 0; // 0 | 10 | 20
+    const children = Math.min(5, Math.max(0, Number(input.childrenCount) || 0));
+    const elemArts = Math.min(CONST_2026.YET_ELEM_ARTS_MAX, Math.max(0, Number(input.elemArtsFee) || 0));
+    const rentAnnual = Math.min(CONST_2026.YET_RENT_MAX, Math.max(0, Number(input.rentAnnual) || 0));
+    const married2026 = Boolean(input.married2026);
+    const estDeterminedTax = Math.max(0, Number(input.estDeterminedTax) || 0);
+
+    const isUnder55 = bracket === "under55";
+    const isUnder70 = bracket === "under55" || bracket === "55to70";
+    const isUnder80 = isUnder70 || bracket === "70to80";
+
+    // 1) 연금저축+IRP (지방소득세 포함 16.5% / 13.2%)
+    const pensionRate = isUnder55 ? 0.165 : 0.132;
+    const pensionRefund = Number((pensionDeposit * pensionRate).toFixed(1));
+
+    // 2) ISA 3년 만기전환 (전환액 10%, 최대 300만 원 × 16.5%/13.2%)
+    const isaEligible = Math.min(CONST_2026.YET_ISA_TRANSFER_MAX, isaTransfer * 0.1);
+    const isaRefund = Number((isaEligible * pensionRate).toFixed(1));
+
+    // 3) 고향사랑기부제 (2026 신설: 10만 이하 100%, 10~20만 구간 44% + 답례품 30%)
+    let hometownRefund = 0;
+    let hometownGift = 0;
+    if (hometown === 10) {
+      hometownRefund = 10.0;
+      hometownGift = 3.0;
+    } else if (hometown === 20) {
+      hometownRefund = 14.4;
+      hometownGift = 6.0;
+    }
+
+    // 4) 자녀 세액공제 (첫째 25만, 둘째 30만, 셋째↑ 40만 — 국세 기준, 지방세 포함 ×1.1)
+    let childBase = 0;
+    if (children === 1) childBase = 25;
+    else if (children === 2) childBase = 55;
+    else if (children >= 3) childBase = 55 + (children - 2) * 40;
+    const childRefund = Number((childBase * 1.1).toFixed(1));
+
+    // 5) 2026 신설 초등 저학년 예체능 학원비 (15% × 지방세 1.1 = 16.5%)
+    const elemArtsRefund = Number((elemArts * 0.165).toFixed(1));
+
+    // 6) 월세 세액공제 (총급여 8,000만 이하 무주택: 5,500만↓ 17% / 8,000만↓ 15%, 지방세 포함 ×1.1)
+    const rentRate = isUnder55 ? 0.17 : (isUnder80 ? 0.15 : 0);
+    const rentRefund = Number((rentAnnual * rentRate * 1.1).toFixed(1));
+
+    // 7) 결혼 세액공제 (2026.12.31 현행 일몰 막차 — 1인 50만 × 지방세 1.1 = 55만)
+    const marriageRefund = married2026 ? 55.0 : 0;
+
+    // 2026 신규 자녀 수별 신용카드 기본한도
+    let cardBasicLimit = isUnder70 ? 300 : 250;
+    if (children === 1) cardBasicLimit = isUnder70 ? 350 : 275;
+    else if (children >= 2) cardBasicLimit = isUnder70 ? 400 : 300;
+    const cardLimitBonus = cardBasicLimit - (isUnder70 ? 300 : 250);
+
+    // 12/31 막차 3종(연금+ISA+고향사랑) 소계 vs 전체 세액공제 합계
+    const lastCall3Refund = Number((pensionRefund + isaRefund + hometownRefund).toFixed(1));
+    const totalTaxCredit = Number((
+      pensionRefund + isaRefund + hometownRefund + childRefund + elemArtsRefund + rentRefund + marriageRefund
+    ).toFixed(1));
+    const totalWithGift = Number((totalTaxCredit + hometownGift).toFixed(1));
+
+    // 결정세액 한도 초과(결정세액 0원 함정) 판정
+    const cappedByDetermined = estDeterminedTax > 0 && totalTaxCredit > estDeterminedTax;
+    const effectiveCashRefund = estDeterminedTax > 0 ? Math.min(totalTaxCredit, estDeterminedTax) : totalTaxCredit;
+    const unusedCredit = cappedByDetermined ? Number((totalTaxCredit - estDeterminedTax).toFixed(1)) : 0;
+
+    return {
+      bracket,
+      pensionRatePct: isUnder55 ? 16.5 : 13.2,
+      pensionRefund,
+      isaEligible: Number(isaEligible.toFixed(1)),
+      isaRefund,
+      hometown,
+      hometownRefund,
+      hometownGift,
+      childRefund,
+      elemArtsRefund,
+      rentRefund,
+      rentEligible: isUnder80,
+      marriageRefund,
+      cardBasicLimit,
+      cardLimitBonus,
+      lastCall3Refund,
+      totalTaxCredit,
+      totalWithGift,
+      estDeterminedTax,
+      cappedByDetermined,
+      effectiveCashRefund: Number(effectiveCashRefund.toFixed(1)),
+      unusedCredit
+    };
+  }
+
   const api = {
     CONST_2026,
     calcNhis2026,
     calcBasicPension2026,
     calcUsStockTax,
-    calcNpsBreakeven
+    calcNpsBreakeven,
+    calcYearEndTax2026
   };
 
   if (typeof module !== "undefined" && module.exports) {
